@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Theft Auto V - Pantalla de Carga</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Roboto', sans-serif;
+            color: #fff;
+        }
+
+        /* Contenedor del fondo con efecto Ken Burns (zoom lento) */
+        .background-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .bg-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1);
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .bg-slide.active {
+            opacity: 1;
+            animation: kenBurns 12s linear forwards;
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.12) translate(-1%, -1%); }
+        }
+
+        /* Viñeta oscura para resaltar textos */
+        .overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.85) 100%);
+            z-index: 2;
+        }
+
+        /* Logo estilo GTA V */
+        .logo-container {
+            position: absolute;
+            top: 40px;
+            left: 50px;
+            z-index: 3;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.9);
+        }
+
+        .logo-gta {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5rem;
+            line-height: 0.9;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            color: #fff;
+            -webkit-text-stroke: 2px #000;
+        }
+
+        .logo-five {
+            display: inline-block;
+            background: linear-gradient(180deg, #569d46 0%, #2c5e22 100%);
+            color: #fff;
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.2rem;
+            padding: 2px 18px;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            margin-top: 5px;
+            letter-spacing: 2px;
+        }
+
+        /* Menú de opciones superior derecho */
+        .menu-options {
+            position: absolute;
+            top: 45px;
+            right: 50px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .menu-btn {
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 240px;
+            text-align: right;
+        }
+
+        .menu-btn:hover {
+            background: #fff;
+            color: #000;
+            transform: translateX(-8px);
+        }
+
+        /* Barra inferior de carga y consejos */
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 25px 50px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
+            z-index: 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .tip-box {
+            max-width: 65%;
+            font-size: 0.95rem;
+            color: #ddd;
+            line-height: 1.4;
+            border-left: 4px solid #569d46;
+            padding-left: 15px;
+        }
+
+        .loading-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        /* Spinner circular estilo Rockstar */
+        .spinner {
+            width: 26px;
+            height: 26px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #f39c12;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-container" id="slides">
+        <div class="bg-slide active" style="background-image: url('https://unsplash.com');"></div>
+        <div class="bg-slide" style="background-image: url('https://unsplash.com');"></div>
+        <div class="bg-slide" style="background-image: url('https://unsplash.com');"></div>
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="logo-container">
+        <div class="logo-gta">Grand Theft Auto</div>
+        <div class="logo-five">FIVE</div>
+    </div>
+
+    <div class="menu-options">
+        <button class="menu-btn" onclick="cambiarModo('Cargando Modo Historia')">Modo Historia</button>
+        <button class="menu-btn" onclick="cambiarModo('Cargando GTA Online')">GTA Online</button>
+        <button class="menu-btn" onclick="cambiarModo('Abriendo Ajustes')">Ajustes</button>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="tip-box" id="tip-text">
+            Consejo: Puedes cambiar entre Michael, Franklin y Trevor en cualquier momento manteniendo pulsado el botón de selección de personaje.
+        </div>
+        <div class="loading-status">
+            <div class="spinner"></div>
+            <span id="status-text">Cargando Modo Historia (15%)</span>
+        </div>
+    </div>
+
+    <script>
+        // Cambio automático de fondos
+        const slides = document.querySelectorAll('.bg-slide');
+        let currentSlide = 0;
+
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 7000);
+
+        // Consejos rotativos
+        const tips = [
+            "Consejo: Visita Ammu-Nation para mejorar tus armas con cargadores ampliados, miras y silenciadores.",
+            "Consejo: Invierte en la bolsa de valores BAWSAQ antes de realizar misiones de asesinato de Lester.",
+            "Consejo: Si tienes estrellas de búsqueda, escóndete en callejones fuera del cono de visión de la policía.",
+            "Consejo: Usa la habilidad especial de cada personaje para salir de situaciones críticas al conducir o disparar."
+        ];
+        let currentTip = 0;
+
+        setInterval(() => {
+            currentTip = (currentTip + 1) % tips.length;
+            document.getElementById('tip-text').textContent = tips[currentTip];
+        }, 6000);
+
+        // Simulación de porcentaje de carga
+        let progress = 15;
+        let currentMode = "Cargando Modo Historia";
+        const statusText = document.getElementById('status-text');
+
+        setInterval(() => {
+            if (progress < 99) {
+                progress += Math.floor(Math.random() * 4) + 1;
+                if (progress > 99) progress = 99;
+                statusText.textContent = `${currentMode} (${progress}%)`;
+            }
+        }, 1200);
+
+        function cambiarModo(nuevoModo) {
+            currentMode = nuevoModo;
+            progress = 10;
+            statusText.textContent = `${currentMode} (${progress}%)`;
+        }
+    </script>
+</body>
+</html>
+
